@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organic Farming - Login</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <!-- Chart.js for Donut Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <!-- Link to CSS -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- ====== LOGIN PAGE ====== -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <!-- Logo -->
+            <div class="login-logo">
+                <i class="fas fa-seedling"></i>
+                <h1>Organic<span>Analytics</span></h1>
+            </div>
+
+            <h2>Welcome Back</h2>
+            <p class="login-subtitle">Sign in to access your farm dashboard</p>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <div class="input-group">
+                    <label for="username"><i class="fas fa-user"></i> Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        placeholder="Enter your username" 
+                        required 
+                        autofocus
+                    />
+                </div>
+
+                <div class="input-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            placeholder="Enter your password" 
+                            required 
+                        />
+                        <button type="button" onclick="togglePassword()" class="toggle-password">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="login-options">
+                    <label class="remember-me">
+                        <input type="checkbox" checked /> Remember me
+                    </label>
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+
+                <!-- Error message -->
+                <div id="loginError" class="login-error" style="display:none;">
+                    <i class="fas fa-exclamation-circle"></i> Invalid username or password. Please try again.
+                </div>
+            </form>
+
+            <div class="login-footer">
+                <p>Demo Credentials:</p>
+                <span class="demo-creds"><strong>Username:</strong> admin</span>
+                <span class="demo-creds"><strong>Password:</strong> password123</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== DASHBOARD (Hidden by default) ====== -->
+    <div id="dashboardPage" class="dashboard-container" style="display:none;">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <span class="logo-icon"><i class="fas fa-seedling"></i></span>
+                <h1>Organic <span>Analytics</span></h1>
+            </div>
+            <div class="header-right">
+                <span class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="displayUsername">Admin</span>
+                </span>
+                <button onclick="handleLogout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h2>🌱 Welcome to Your Farm Dashboard</h2>
+                <p>Here's a quick overview of your organic farm's performance.</p>
+            </div>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon green"><i class="fas fa-map-marked-alt"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Certified Area</span>
+                        <span class="kpi-value" id="kpiArea">452 ha</span>
+                        <span class="kpi-change positive"><i class="fas fa-arrow-up"></i> +12%</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon green"><i class="fas fa-heartbeat"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Crop Health</span>
+                        <span class="kpi-value" id="kpiHealth">87%</span>
+                        <span class="kpi-change positive"><i class="fas fa-arrow-up"></i> +5%</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon orange"><i class="fas fa-tractor"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Quarterly Yield</span>
+                        <span class="kpi-value" id="kpiYield">340 tonnes</span>
+                        <span class="kpi-change positive"><i class="fas fa-arrow-up"></i> +8%</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon green"><i class="fas fa-tree"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Carbon Offset</span>
+                        <span class="kpi-value" id="kpiCarbon">124 tCO₂</span>
+                        <span class="kpi-change positive"><i class="fas fa-arrow-up"></i> +18%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Two Column Layout: Soil Health + Donut Chart -->
+            <section class="dashboard-grid">
+                <!-- Soil Health Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-flask"></i> Soil Health Indicators</h3>
+                    </div>
+                    <div class="soil-health">
+                        <div class="soil-item">
+                            <div class="soil-label">
+                                <span>Organic Matter</span>
+                                <span>4.8%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill green" style="width:80%;"></div>
+                            </div>
+                        </div>
+                        <div class="soil-item">
+                            <div class="soil-label">
+                                <span>Nitrogen (N)</span>
+                                <span>42 ppm</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:70%;"></div>
+                            </div>
+                        </div>
+                        <div class="soil-item">
+                            <div class="soil-label">
+                                <span>Phosphorus (P)</span>
+                                <span>28 ppm</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill orange" style="width:55%;"></div>
+                            </div>
+                        </div>
+                        <div class="soil-item">
+                            <div class="soil-label">
+                                <span>Potassium (K)</span>
+                                <span>165 ppm</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill brown" style="width:85%;"></div>
+                            </div>
+                        </div>
+                        <div class="soil-item">
+                            <div class="soil-label">
+                                <span>pH Level</span>
+                                <span>6.8</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:65%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crop Health Donut Chart Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Crop Health Distribution</h3>
+                    </div>
+                    <div class="donut-wrapper">
+                        <div class="chart-container">
+                            <canvas id="healthDonutChart"></canvas>
+                        </div>
+                        <div class="donut-legend">
+                            <div class="legend-item">
+                                <span class="legend-color healthy-color"></span>
+                                <span>Healthy</span>
+                                <span class="legend-percent">60%</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color warning-color"></span>
+                                <span>Warning</span>
+                                <span class="legend-percent">25%</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color critical-color"></span>
+                                <span>Critical</span>
+                                <span class="legend-percent">15%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Three Column Layout - AI, Tasks, Alerts -->
+            <section class="three-grid">
+                <!-- AI Recommendation -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-robot"></i> AI Recommendation</h3>
+                    </div>
+                    <div class="ai-content">
+                        <div class="ai-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <p><strong>Plant Legumes</strong> in Field #4 (North). Soil nitrogen is low; legumes will fix nitrogen naturally and improve next season's yield.</p>
+                        <span class="ai-tag"><i class="far fa-clock"></i> Suggested by 2 Jul</span>
+                    </div>
+                </div>
+
+                <!-- Upcoming Tasks -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tasks"></i> Upcoming Tasks</h3>
+                    </div>
+                    <div class="task-list">
+                        <div class="task-item">
+                            <span class="task-dot green"></span>
+                            <div class="task-info">
+                                <span>Irrigation schedule</span>
+                                <small>Tomorrow, 08:00 AM · Field #2</small>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <span class="task-dot orange"></span>
+                            <div class="task-info">
+                                <span>Compost application</span>
+                                <small>2 Jul · Field #5</small>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <span class="task-dot red"></span>
+                            <div class="task-info">
+                                <span>Harvest preparation</span>
+                                <small>5 Jul · Tomato section</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> Alerts & Notifications</h3>
+                    </div>
+                    <div class="task-list">
+                        <div class="task-item">
+                            <span class="task-dot red"></span>
+                            <div class="task-info">
+                                <span><strong>Pest risk</strong> – Aphids detected near Field #7</span>
+                                <small>Check immediately</small>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <span class="task-dot orange"></span>
+                            <div class="task-info">
+                                <span><strong>Drought warning</strong> – Low soil moisture in Field #3</span>
+                                <small>Irrigation recommended</small>
+                            </div>
+                        </div>
+                        <div class="task-item">
+                            <span class="task-dot green"></span>
+                            <div class="task-info">
+                                <span><strong>Certification audit</strong> in 14 days</span>
+                                <small>All records ready</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="dashboard-footer">
+                <i class="fas fa-leaf" style="color:#2E7D32;"></i> Organic Farming Analytics Dashboard &bull; Data-driven decisions for sustainable agriculture.
+            </footer>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
